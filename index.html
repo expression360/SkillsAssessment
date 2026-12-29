@@ -38,6 +38,8 @@
   .qh { display: flex; gap: 10px; align-items: baseline; }
   .qn { font-weight: 700; color: var(--navy); min-width: 30px; }
   .qt { font-weight: 600; }
+  .lvl { display: inline-block; font-weight: 700; padding: 1px 6px; border-radius: 3px; margin-right: 4px; letter-spacing: .04em; }
+  .lvl.m { background: var(--a-bg); color: var(--a); } .lvl.h { background: var(--r-bg); color: var(--r); }
   .topic { margin-left: auto; font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; }
   .opts { margin: 10px 0 0 40px; display: grid; gap: 6px; }
   .opts label { display: flex; gap: 10px; align-items: flex-start; padding: 7px 10px; border: 1px solid var(--rule); border-radius: 3px; cursor: pointer; }
@@ -74,7 +76,7 @@
 <body>
 <div class="topbar"><div class="in">
   <div class="brand">EXPRESSION 360<span>Finance Executive Assessment</span></div>
-  <div class="meta"><span id="who"></span><span class="timer hide" id="timer">10:00</span></div>
+  <div class="meta"><span id="who"></span><span class="timer hide" id="timer">20:00</span></div>
 </div></div>
 
 <main>
@@ -83,14 +85,14 @@
     <h1>Finance Executive Assessment</h1>
     <p class="sub">A short test of practical accounting for an agency that works on government tenders, events and advertising.</p>
     <div class="facts">
-      <div><span>Questions</span><b>10</b></div>
-      <div><span>Time</span><b>10 minutes</b></div>
-      <div><span>Qualifying score</span><b>6 out of 10</b></div>
+      <div><span>Questions</span><b>15</b></div>
+      <div><span>Time</span><b>20 minutes</b></div>
+      <div><span>Qualifying score</span><b>12 out of 15</b></div>
     </div>
     <ul class="rules">
-      <li>Each question carries 1 mark. There is no negative marking.</li>
+      <li>Each question carries 1 mark. There is no negative marking. Questions go from medium to hard; 5 test journal entries (debit and credit).</li>
       <li>For number answers, type the amount in rupees, with or without commas (e.g. 1,00,000 or 100000).</li>
-      <li>GST is 18% where it applies. A calculator may be used; internet, phone and AI tools may not.</li>
+      <li>GST is 18% where it applies. TDS follows the Income-tax Act, 2025 (in force from 1 April 2026). The financial year runs April to March. A calculator may be used; internet, phone and AI tools may not.</li>
       <li>The test submits automatically when the timer reaches zero.</li>
     </ul>
     <label class="f" for="name">Candidate name</label>
@@ -111,53 +113,69 @@
 
   <!-- Questions -->
   <form id="test" class="hide" autocomplete="off"></form>
-  <div class="bar hide" id="bar"><span class="prog" id="prog">0 of 10 answered</span><button class="btn" id="submit" type="button">Submit answers</button></div>
+  <div class="bar hide" id="bar"><span class="prog" id="prog">0 of 15 answered</span><button class="btn" id="submit" type="button">Submit answers</button></div>
 </main>
 
 <script>
-/* Questions. type: 'mcq' (options, answer = index) or 'num' (answer = rupee amount). */
+/* Questions, from medium to hard. type: 'mcq' (options, answer = index) or 'num' (answer = rupee amount). */
 const Q = [
-  { topic: 'GST', type: 'num', text: 'An invoice totals ₹2,36,000 including 18% GST. What is the taxable value (before GST)?',
-    exp: '2,36,000 ÷ 1.18 = ₹2,00,000. GST is ₹36,000. Taking 18% of the total (₹42,480) is a common mistake.' },
-  { topic: 'TDS', type: 'mcq', text: 'We pay an event fabrication contractor, a private limited company. Which TDS section and rate normally apply?',
-    opts: ['Section 194J at 10%', 'Section 194C at 2%', 'Section 194I at 10%', 'Section 194H at 5%'],
-    exp: 'Section 194C covers payments to contractors: 2% for a company, 1% for an individual or HUF. 194J is for professional fees and 194I for rent.' },
-  { topic: 'Revenue', type: 'mcq', text: 'A client pays a ₹6,00,000 advance today for a campaign that will run over the next 3 months. Which account is credited today?',
-    opts: ['Revenue from operations', 'Advance from customers (a liability)', 'Trade receivables', 'Other income'],
-    exp: 'No work has been done yet, so it is not revenue. It is a liability (deferred revenue), moved to revenue month by month as the campaign is delivered.' },
-  { topic: 'Tenders', type: 'mcq', text: 'We pay an EMD (earnest money deposit) of ₹5,00,000 with a tender bid. How is it recorded?',
-    opts: ['As tender expenses in the P&L', 'As a deposit (a current asset) until it is refunded or adjusted', 'As a contingent liability in the notes', 'It is not recorded until the result is declared'],
-    exp: 'An EMD is our money held by the client, so it is an asset (deposit), refunded if we lose or adjusted against security if we win. A bank guarantee, by contrast, is a contingent liability.' },
-  { topic: 'Bank reconciliation', type: 'num', text: 'The cash book shows a bank balance of ₹5,00,000. Cheques of ₹80,000 issued to vendors have not been presented, and cheques of ₹50,000 deposited have not been credited by the bank. What balance should the bank statement show?',
-    exp: '5,00,000 + 80,000 (issued, not yet paid by the bank) − 50,000 (deposited, not yet credited) = ₹5,30,000.' },
-  { topic: 'Fixed assets', type: 'num', text: 'A laptop costing ₹60,000 is bought on 1 October. Depreciation is straight-line over 3 years with no residual value. What is the depreciation for that financial year (April to March)?',
-    exp: '60,000 ÷ 3 = ₹20,000 a year. Used for 6 months (October to March): 20,000 × 6/12 = ₹10,000.' },
-  { topic: 'Receivables', type: 'num', text: 'We invoice a government department ₹10,00,000 plus 18% GST. The department deducts TDS at 2% on the taxable value and pays the rest. How much do we receive in the bank? (Ignore GST TDS.)',
-    exp: 'Total invoice ₹11,80,000. TDS = 2% × 10,00,000 = ₹20,000 (on the value before GST). Received: 11,80,000 − 20,000 = ₹11,60,000. The ₹20,000 is booked as TDS receivable, not as an expense.' },
-  { topic: 'GST input credit', type: 'mcq', text: 'All of these invoices appear in our GSTR-2B. On which one can we NOT claim input tax credit?',
-    opts: ['Printing vendor invoice for a client campaign', 'Laptop bought for office use', 'Lunch for our own staff at an office party', 'Hoarding site rent for a client campaign'],
-    exp: 'Food and beverages for staff are blocked credits under section 17(5) of the CGST Act. The others are business inputs or capital goods used for business.' },
-  { topic: 'Month-end', type: 'mcq', text: 'An event vendor finished work worth ₹2,00,000 in March, but the bill only arrives on 10 April. What do you do on 31 March?',
-    opts: ['Nothing; book it when the bill arrives in April', 'Book an accrual: debit event expenses, credit provision for expenses', 'Book it as a prepaid expense', 'Book it in April and add a note to the March accounts'],
-    exp: 'The cost belongs to March, so it is accrued (matching principle) and reversed when the bill is booked in April. GST input credit waits for the actual invoice.' },
-  { topic: 'Tally', type: 'mcq', text: 'In Tally, the Trial Balance shows "Difference in Opening Balances: ₹1,20,000". What is the most likely cause?',
-    opts: ['A sales voucher was saved with unequal debit and credit', 'Ledger opening balances were entered incorrectly, e.g. on the wrong side or with a missing ledger', 'GST was not calculated on some invoices', 'The bank reconciliation has not been done'],
+  /* ---------- MEDIUM ---------- */
+  { level: 'Medium', topic: 'GST', type: 'num', text: 'We raise an event management invoice of ₹5,90,000 to a client in the same state. The amount includes 18% GST. How much CGST is charged on the invoice?',
+    exp: 'Taxable value = 5,90,000 ÷ 1.18 = ₹5,00,000, so GST = ₹90,000. For a supply within the same state, GST is split equally: CGST ₹45,000 and SGST ₹45,000.' },
+  { level: 'Medium', topic: 'TDS', type: 'mcq', text: 'In December 2026 we pay an event fabrication contractor that is a private limited company. Under the Income-tax Act, 2025 (in force from 1 April 2026), which TDS provision and rate apply?',
+    opts: ['Section 393(1), professional or technical fees (old section 194J), at 10%', 'Section 393(1), payments to contractors (old section 194C), at 2%', 'Section 393(1), payments to contractors (old section 194C), at 1%', 'Section 392, at 2%'],
+    exp: 'From 1 April 2026, old section 194C is section 393(1) of the Income-tax Act, 2025. The rate is 2% for a company or firm and 1% for an individual or HUF. Section 392 covers salary.' },
+  { level: 'Medium', topic: 'Tally', type: 'mcq', text: 'In Tally, the Trial Balance shows "Difference in Opening Balances: ₹1,20,000". What is the most likely cause?',
+    opts: ['A sales voucher was saved with unequal debit and credit', 'GST was not calculated on some invoices', 'Ledger opening balances were entered incorrectly, e.g. on the wrong side or with a ledger missing', 'The bank reconciliation has not been done'],
     exp: 'Tally will not save a voucher unless debits equal credits, so normal entries cannot cause this. It comes from opening balances that do not net to zero, often after data migration or a new year set-up.' },
+  { level: 'Medium', topic: 'Journal entry', type: 'mcq', text: 'A client owing ₹50,000 has closed down and the amount is to be written off. A provision for doubtful debts of ₹80,000 already exists. What is the entry?',
+    opts: ['Dr Bad debts ₹50,000<br>Cr Trade receivables ₹50,000', 'Dr Trade receivables ₹50,000<br>Cr Provision for doubtful debts ₹50,000', 'Dr Bad debts ₹50,000<br>Cr Provision for doubtful debts ₹50,000', 'Dr Provision for doubtful debts ₹50,000<br>Cr Trade receivables ₹50,000'],
+    exp: 'The loss was already charged to the P&L when the provision was created, so the write-off uses the provision. Debiting Bad debts again would count the same loss twice. The remaining provision is ₹30,000.' },
+  { level: 'Medium', topic: 'Month-end', type: 'num', text: 'An event vendor completed work worth ₹2,00,000 plus 18% GST in March, but the invoice only arrives on 10 April. What amount do you book as a provision for expenses on 31 March?',
+    exp: 'Accrue the cost of ₹2,00,000 in March (matching principle): Dr Event expenses, Cr Provision for expenses. GST of ₹36,000 is not a cost because input credit is available, and it can only be claimed once the invoice is received.' },
+  { level: 'Medium', topic: 'Revenue', type: 'num', text: 'On 1 February a client pays a ₹9,00,000 advance for a campaign running from February to April, delivered evenly. Ignoring GST, what balance should remain in "Advance from customers" on 31 March?',
+    exp: 'The advance is a liability until the work is done. February and March are delivered, so ₹6,00,000 moves to revenue. The April portion of ₹3,00,000 stays as advance from customers.' },
+  { level: 'Medium', topic: 'Journal entry', type: 'mcq', text: 'On 1 January we paid ₹1,20,000 for office insurance covering January to December. The accountant debited the full amount to Insurance expense. What adjustment is needed at the year end of 31 March?',
+    opts: ['Dr Prepaid insurance ₹90,000<br>Cr Insurance expense ₹90,000', 'Dr Insurance expense ₹90,000<br>Cr Prepaid insurance ₹90,000', 'Dr Prepaid insurance ₹30,000<br>Cr Insurance expense ₹30,000', 'No entry: insurance paid during the year is an expense of the year'],
+    exp: 'Only January to March (3 months, ₹30,000) belongs to this year. The remaining 9 months (₹90,000) is an asset, so it is moved out of the expense into Prepaid insurance.' },
+
+  /* ---------- HARD ---------- */
+  { level: 'Hard', topic: 'Bank reconciliation', type: 'num', text: 'The cash book shows a bank balance of ₹5,00,000 (debit). Cheques of ₹80,000 issued to vendors are not yet presented, and cheques of ₹50,000 deposited are not yet credited. The bank has also debited ₹2,000 of charges and credited a client NEFT of ₹30,000, neither of which is in the cash book. What balance should the bank statement show?',
+    exp: 'First correct the cash book: 5,00,000 − 2,000 + 30,000 = ₹5,28,000. Then reconcile: 5,28,000 + 80,000 (issued, not yet paid by the bank) − 50,000 (deposited, not yet credited) = ₹5,58,000.' },
+  { level: 'Hard', topic: 'Fixed assets', type: 'num', text: 'A laptop is bought on 1 October for ₹60,000 plus 18% GST, and full input credit is claimed. It is depreciated straight-line over 3 years with a residual value of ₹6,000. What is the depreciation for that financial year (April to March)?',
+    exp: 'GST is not part of cost because input credit was claimed, so cost = ₹60,000. Annual depreciation = (60,000 − 6,000) ÷ 3 = ₹18,000. For 6 months (October to March): 18,000 × 6/12 = ₹9,000.' },
+  { level: 'Hard', topic: 'Receivables', type: 'num', text: 'We invoice a government department ₹10,00,000 plus 18% GST for a campaign. The department deducts income-tax TDS at 2% and GST TDS at 2% (1% CGST + 1% SGST), both on the value before GST, and pays the rest. How much do we receive in the bank?',
+    exp: 'Total invoice ₹11,80,000. Income-tax TDS = 2% × 10,00,000 = ₹20,000. GST TDS = 2% × 10,00,000 = ₹20,000 (applies to government contracts above ₹2.5 lakh). Received = 11,80,000 − 40,000 = ₹11,40,000. Book ₹20,000 as TDS receivable (claimed against income tax) and ₹20,000 in the electronic cash ledger once accepted on the GST portal; neither is an expense.' },
+  { level: 'Hard', topic: 'Tenders', type: 'mcq', text: 'For a tender, we submit the EMD of ₹5,00,000 as a bank guarantee. The bank keeps 10% as margin money in a fixed deposit from our account and charges a commission. How is this shown in our books?',
+    opts: ['₹5,00,000 debited to EMD deposit as a current asset', 'The full ₹5,00,000 expensed as a tender cost', '₹50,000 shown as margin money deposit (asset); ₹5,00,000 guarantee disclosed as a contingent liability; commission expensed', '₹5,00,000 shown as a loan from the bank'],
+    exp: 'No cash went to the client, only a guarantee, so the ₹5,00,000 is not booked. It is disclosed as a contingent liability. The ₹50,000 margin is our money held by the bank (an asset), and the guarantee commission is a finance cost.' },
+  { level: 'Hard', topic: 'GST input credit', type: 'mcq', text: 'All of these invoices appear in our GSTR-2B. On which one can we NOT claim input tax credit?',
+    opts: ["Catering for a client's event, billed to the client as part of our event management service", 'Laptop bought for office use', 'Hoarding site rent for a client campaign', 'Cabs hired to take our staff to and from the office'],
+    exp: 'Rent-a-cab for employees is a blocked credit under section 17(5) of the CGST Act. Food and catering are also blocked in general, but credit is allowed when they are used to make an outward supply of the same kind, as when catering is part of a billed event service.' },
+  { level: 'Hard', topic: 'Journal entry', type: 'mcq', text: 'A stall fabrication contractor (a company in the same state) bills ₹1,00,000 plus 18% GST. We deduct TDS at 2%. What is the correct entry when booking the bill?',
+    opts: ['Dr Fabrication expenses ₹1,18,000<br>Cr Contractor ₹1,15,640<br>Cr TDS payable ₹2,360', 'Dr Fabrication expenses ₹1,00,000; Dr Input CGST ₹9,000; Dr Input SGST ₹9,000<br>Cr Contractor ₹1,16,000<br>Cr TDS payable ₹2,000', 'Dr Fabrication expenses ₹1,00,000; Dr Input CGST ₹9,000; Dr Input SGST ₹9,000; Dr TDS receivable ₹2,000<br>Cr Contractor ₹1,20,000', 'Dr Fabrication expenses ₹1,00,000; Dr Input CGST ₹9,000; Dr Input SGST ₹9,000<br>Cr Contractor ₹1,15,640<br>Cr TDS payable ₹2,360'],
+    exp: 'GST is input credit, not expense. TDS is deducted on the value before GST (2% × 1,00,000 = ₹2,000) and is a liability we must deposit with the government, so it is credited. The contractor is owed 1,18,000 − 2,000 = ₹1,16,000.' },
+  { level: 'Hard', topic: 'Journal entry', type: 'mcq', text: 'Equipment costing ₹5,00,000, with accumulated depreciation of ₹3,20,000, is sold for ₹1,50,000 received in the bank (ignore GST). What is the entry?',
+    opts: ['Dr Bank ₹1,50,000<br>Cr Equipment ₹1,50,000', 'Dr Bank ₹1,50,000; Dr Accumulated depreciation ₹3,20,000<br>Cr Equipment ₹4,40,000<br>Cr Profit on sale ₹30,000', 'Dr Bank ₹1,50,000; Dr Accumulated depreciation ₹3,20,000; Dr Loss on sale ₹30,000<br>Cr Equipment ₹5,00,000', 'Dr Bank ₹1,50,000; Dr Loss on sale ₹3,50,000<br>Cr Equipment ₹5,00,000'],
+    exp: 'Book value = 5,00,000 − 3,20,000 = ₹1,80,000. Sale price ₹1,50,000 gives a loss of ₹30,000. The asset at cost and its accumulated depreciation are both removed: Dr Bank 1,50,000 + Dr Accumulated depreciation 3,20,000 + Dr Loss 30,000 = Cr Equipment 5,00,000.' },
+  { level: 'Hard', topic: 'Journal entry', type: 'mcq', text: 'A sales invoice of ₹1,18,000 (including 18% GST, client in the same state) was recorded as Dr Customer ₹1,18,000, Cr Sales ₹1,18,000. What is the rectification entry?',
+    opts: ['Dr Output CGST ₹9,000; Dr Output SGST ₹9,000<br>Cr Sales ₹18,000', 'Dr Sales ₹18,000<br>Cr Output CGST ₹9,000<br>Cr Output SGST ₹9,000', 'Dr Customer ₹18,000<br>Cr Output IGST ₹18,000', 'Dr Sales ₹21,240<br>Cr Output CGST ₹10,620<br>Cr Output SGST ₹10,620'],
+    exp: 'Sales should be ₹1,00,000 (1,18,000 ÷ 1.18), so ₹18,000 is moved out of Sales into output GST, split CGST and SGST for a supply within the state. The customer balance of ₹1,18,000 was already right.' },
 ];
 // Answers kept encoded so they are not visible at a glance (not secure: anyone can decode them).
-const KEY = JSON.parse(atob('WzIwMDAwMCwxLDEsMSw1MzAwMDAsMTAwMDAsMTE2MDAwMCwyLDEsMV0='));
+const KEY = JSON.parse(atob('WzQ1MDAwLCAxLCAyLCAzLCAyMDAwMDAsIDMwMDAwMCwgMCwgNTU4MDAwLCA5MDAwLCAxMTQwMDAwLCAyLCAzLCAxLCAyLCAxXQ=='));
 
 const fmt = n => '₹' + Number(n).toLocaleString('en-IN');
 const $ = id => document.getElementById(id);
 let startedAt = null, tick = null, submitted = false, candidate = '';
-const LIMIT = 10 * 60;
+const LIMIT = 20 * 60;
 
 function build() {
   $('test').innerHTML = Q.map((q, i) => {
     const body = q.type === 'mcq'
       ? `<div class="opts">${q.opts.map((o, j) => `<label id="o${i}_${j}"><input type="radio" name="q${i}" value="${j}"> <span>${String.fromCharCode(97 + j)}) ${o}</span></label>`).join('')}</div>`
       : `<div class="num"><span>₹</span><input type="text" inputmode="numeric" name="q${i}" placeholder="Amount"></div>`;
-    return `<div class="q" id="q${i}"><div class="qh"><span class="qn">Q${i + 1}.</span><span class="qt">${q.text}</span><span class="topic">${q.topic}</span></div>${body}<div class="exp" id="e${i}"></div></div>`;
+    return `<div class="q" id="q${i}"><div class="qh"><span class="qn">Q${i + 1}.</span><span class="qt">${q.text}</span><span class="topic"><span class="lvl ${q.level === 'Hard' ? 'h' : 'm'}">${q.level}</span> ${q.topic}</span></div>${body}<div class="exp" id="e${i}"></div></div>`;
   }).join('');
   $('test').addEventListener('input', progress);
   $('test').addEventListener('change', progress);
@@ -205,15 +223,16 @@ function submit(auto) {
       $(`o${i}_${k}`).classList.add('right');
       if (a !== null) $(`o${i}_${a}`).classList.add(ok ? 'pick-ok' : 'pick-bad');
     }
-    topics.push({ n: i + 1, topic: q.topic, ok, your: yourTxt, correct: correctTxt });
+    topics.push({ n: i + 1, level: q.level, topic: q.topic, ok, your: yourTxt, correct: correctTxt });
   });
   $('test').querySelectorAll('input').forEach(x => x.disabled = true);
-  const band = score >= 8 ? ['g', 'Strong: recommend for interview'] : score >= 6 ? ['a', 'Qualified: probe weak areas in interview'] : ['r', 'Below the qualifying score'];
+  const band = score >= 14 ? ['g', 'Strong: recommend for interview'] : score >= 12 ? ['a', 'Qualified: probe weak areas in interview'] : ['r', 'Below the qualifying score'];
   $('r-score').innerHTML = `${score}<small> / ${Q.length}</small>`;
   $('r-band').className = 'band ' + band[0]; $('r-band').textContent = band[1];
-  $('r-meta').textContent = `${candidate} · ${Math.floor(secs / 60)} min ${secs % 60} s${auto ? ' (time ran out)' : ''} · ${new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}`;
-  $('r-topics').innerHTML = '<thead><tr><th>Q</th><th>Topic</th><th>Result</th><th>Candidate answer</th><th>Correct answer</th></tr></thead><tbody>' +
-    topics.map(t => `<tr><td>${t.n}</td><td>${t.topic}</td><td style="color:${t.ok ? 'var(--g)' : 'var(--r)'};font-weight:600">${t.ok ? 'Correct' : 'Incorrect'}</td><td>${t.your}</td><td>${t.correct}</td></tr>`).join('') + '</tbody>';
+  const byLvl = l => `${topics.filter(t => t.level === l && t.ok).length}/${topics.filter(t => t.level === l).length}`;
+  $('r-meta').textContent = `Medium ${byLvl('Medium')} · Hard ${byLvl('Hard')} · Journal entries ${topics.filter(t => t.topic === 'Journal entry' && t.ok).length}/5 · ${candidate} · ${Math.floor(secs / 60)} min ${secs % 60} s${auto ? ' (time ran out)' : ''} · ${new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}`;
+  $('r-topics').innerHTML = '<thead><tr><th>Q</th><th>Level</th><th>Topic</th><th>Result</th><th>Candidate answer</th><th>Correct answer</th></tr></thead><tbody>' +
+    topics.map(t => `<tr><td>${t.n}</td><td>${t.level}</td><td>${t.topic}</td><td style="color:${t.ok ? 'var(--g)' : 'var(--r)'};font-weight:600">${t.ok ? 'Correct' : 'Incorrect'}</td><td>${t.your}</td><td>${t.correct}</td></tr>`).join('') + '</tbody>';
   $('result').classList.remove('hide'); $('bar').classList.add('hide'); $('timer').classList.add('hide');
   window.scrollTo(0, 0);
 }
